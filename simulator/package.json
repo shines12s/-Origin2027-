@@ -1,0 +1,26 @@
+{
+  "name": "rm2027-terminal",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "RoboMaster 2027 自定义终端：模拟器与共享协议层（客户端在 ../origin-2027）",
+  "scripts": {
+    "sim": "node simulator/src/server.ts",
+    "sim:headless": "node simulator/src/headless.ts",
+    "test": "node --test --test-isolation=none --test-reporter=spec packages/core/test/*.test.ts simulator/test/*.test.ts",
+    "check": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@vitejs/plugin-vue": "^6.0.11",
+    "aedes": "^1.1.2",
+    "mqtt": "^5.14.1",
+    "protobufjs": "^8.4.2",
+    "vite": "^8.3.8",
+    "vue": "^3.5.45",
+    "ws": "^8.23.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

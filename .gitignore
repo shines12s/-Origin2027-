@@ -1,0 +1,14 @@
+node_modules/
+dist/
+target/
+build/
+*.log
+*.mp4
+*.onnx
+.venv/
+__pycache__/
+.DS_Store
+Cache/
+.tmp-verify/
+screenshots/
+pnpm-store/

@@ -1,0 +1,10 @@
+﻿import { readFileSync } from "node:fs";
+const html = readFileSync("simulator/public/index.html", "utf8");
+const js = readFileSync("simulator/public/app.js", "utf8");
+const htmlIds = new Set([...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
+const used = new Set([...js.matchAll(/\$\("([^"]+)"\)/g)].map((m) => m[1]));
+const missing = [...used].filter((id) => !htmlIds.has(id) && !/^field-/.test(id));
+console.log("HTML id 数:", htmlIds.size, " app.js 引用数:", used.size);
+console.log("缺失的 id:", missing.length ? missing.join(", ") : "无");
+const zoneIds = ["zone-red_outpost-controller","zone-red_outpost-control","zone-blue_outpost-controller","zone-blue_outpost-control","zone-red_base-controller","zone-red_base-control","zone-blue_base-controller","zone-blue_base-control"];
+console.log("阵地控件缺失:", zoneIds.filter((id) => !htmlIds.has(id)).join(", ") || "无");

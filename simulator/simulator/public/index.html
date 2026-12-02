@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RM2027 本地通信协议测试台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="scanlines" aria-hidden="true"></div>
+    <main class="shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">ROBOMASTER 2027 · 通信协议 V1.0.0</p>
+          <h1>本地通信协议测试台</h1>
+          <p class="subtitle">独立 MQTT Broker / Protobuf 数据台 / 循环 HEVC UDP 图传</p>
+        </div>
+        <div class="hero-status">
+          <span id="broker-pill" class="pill offline"><i></i>MQTT 离线</span>
+          <span id="video-pill" class="pill offline"><i></i>图传停止</span>
+        </div>
+      </header>
+
+      <section class="quick-guide">
+        <div><span>MQTT</span><strong id="guide-mqtt">127.0.0.1:3333</strong></div>
+        <div><span>Client ID</span><strong id="guide-client-id">机器人 ID</strong></div>
+        <div><span>UDP 监听</span><strong id="guide-udp">0.0.0.0:3334</strong></div>
+        <div><span>协议</span><strong id="guide-protocol">RM2027-V1.0.0 · 32 条</strong></div>
+      </section>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <section class="grid top-grid">
+        <article class="card broker-card">
+          <div class="card-heading">
+            <div>
+              <p class="kicker">TRANSPORT 01</p>
+              <h2>MQTT Broker</h2>
+            </div>
+            <span class="protocol-tag">MQTT 3.1.1 · QoS ≤ 1</span>
+          </div>
+          <div class="form-row two">
+            <label>监听地址<input id="broker-host" value="127.0.0.1" readonly /></label>
+            <label>端口<input id="broker-port" type="number" value="3333" readonly /></label>
+          </div>
+          <div class="actions">
+            <button id="broker-restart" class="button secondary">重启 Broker</button>
+          </div>
+          <div class="subsection">
+            <div class="subheading"><span>已连接客户端</span><small id="client-count">0 个</small></div>
+            <div id="client-list" class="client-list"><span class="empty">等待客户端连接</span></div>
+            <p class="hint">正式赛场要求 Client ID 填机器人 ID；本地 Broker 为便于调试只提示、不拒绝。</p>
+          </div>
+        </article>
+
+        <article class="card scenario-card">
+          <div class="card-heading">
+            <div>
+              <p class="kicker">QUICK SCENARIO</p>
+              <h2>推荐状态流</h2>
+            </div>
+            <span id="scenario-count" class="counter">0 / 0</span>
+          </div>
+          <p class="card-copy">按协议频率连续发送 23 条下行，适合快速检查整套 HUD 与结算逻辑。</p>
+          <div id="scenario-topics" class="topic-cloud"></div>
+          <div class="actions split">
+            <button id="scenario-start" class="button primary">启动推荐场景</button>
+            <button id="scenario-stop" class="button danger ghost">全部停止</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="card">
+        <div class="card-heading">
+          <div>
+            <p class="kicker">MATCH STATE</p>
+            <h2>比赛状态</h2>
+          </div>
+          <span class="protocol-tag">规则手册 V1.0.0</span>
+        </div>
+        <div class="metrics">
+          <div><span>阶段</span><strong id="metric-stage">-</strong></div>
+          <div><span>倒计时</span><strong id="metric-countdown">-</strong></div>
+          <div><span>己方基地</span><strong id="metric-base-ally">-</strong></div>
+          <div><span>对方基地</span><strong id="metric-base-enemy">-</strong></div>
+          <div><span>控制度</span><strong id="metric-cp">-</strong></div>
+        </div>
+        <div class="actions">
+          <button id="match-reset" class="button secondary">重置比赛</button>
+          <button id="match-start" class="button primary">进入比赛中</button>
+          <button id="match-pause" class="button secondary">暂停 / 继续</button>
+        </div>
+      </section>
+
+      <section class="card demo-card">
+        <div class="card-heading">
+          <div>
+            <p class="kicker">SCENARIO 02</p>
+            <h2>基地 / 前哨演练</h2>
+          </div>
+          <span class="protocol-tag">10000 / 1000 / 重建 500</span>
+        </div>
+        <p class="card-copy">
+          基地上限 10000，前哨 1000。红方/蓝方前哨按场地位置固定，不随阵营变化；重建后归属切换为另一侧并恢复 500 血。
+        </p>
+        <div class="form-row two">
+          <label>基地目标
+            <select id="base-side"><option value="red">红方基地</option><option value="blue">蓝方基地</option></select>
+          </label>
+          <label>基地血量<input id="base-value" type="number" min="0" max="10000" value="8000" /></label>
+        </div>
+        <div class="actions">
+          <button id="base-damage" class="button secondary">扣血</button>
+          <button id="base-set" class="button secondary">设为</button>
+        </div>
+        <div class="form-row two">
+          <label>前哨位置
+            <select id="outpost-site"><option value="red">红方前哨</option><option value="blue">蓝方前哨</option></select>
+          </label>
+          <label>重建归属（自动切到另一侧）
+            <span id="outpost-owner-target" class="hint" style="margin:0;padding:7px 0">归红方</span>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="outpost-damage" class="button secondary">前哨扣 300</button>
+          <button id="outpost-destroy" class="button danger ghost">击毁前哨</button>
+          <button id="outpost-rebuild" class="button primary">重建并换归属</button>
+        </div>
+        <p id="scene-values" class="hint">红方基地 10000 / 蓝方基地 10000 · 红方前哨 1000 / 蓝方前哨 1000</p>
+        <p id="scene-status" class="hint">等待操作...</p>
+      </section>
+
+      <section class="card demo-card">
+        <div class="card-heading">
+          <div>
+            <p class="kicker">SCENARIO 04</p>
+            <h2>重装装配（模块化 42mm）</h2>
+          </div>
+          <span id="h42-tag" class="protocol-tag">红方 1 号重装</span>
+        </div>
+        <p class="card-copy">
+          5.7.1：前 3 分钟且未成功安装前 50% 防御；解锁条件＝完成三级装配，或比赛进行
+          (300 − M/50 − 2N/3) 秒；到工作台安装后，成功发射一发被检测到的 42mm 弹丸才算安装成功。
+        </p>
+        <p id="h42-readout" class="hint">等待数据…</p>
+        <div class="form-row two">
+          <label>重装编号
+            <select id="h42-robot"><option value="1">红方 1 号重装</option><option value="101">蓝方 1 号重装</option></select>
+          </label>
+          <label>状态
+            <input id="h42-status" type="text" readonly value="—" />
+          </label>
+          <label>装配难度
+            <select id="h42-difficulty"><option value="1">一级装配</option><option value="2">二级装配</option><option value="3">三级装配</option><option value="4">四级装配</option></select>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="h42-assembly3" class="button secondary">完成三级装配</button>
+          <button id="h42-assembly-ok" class="button primary">装配成功</button>
+          <button id="h42-assembly-fail" class="button danger ghost">装配失败</button>
+          <button id="h42-workbench" class="button secondary">进入工作台</button>
+          <button id="h42-leave" class="button secondary">离开工作台</button>
+        </div>
+        <div class="actions">
+          <button id="h42-install" class="button primary">安装 42mm 发射机构</button>
+          <button id="h42-fire" class="button primary">发射 42mm（判定安装成功）</button>
+          <button id="h42-uninstall" class="button danger ghost">拆除</button>
+          <button id="h42-reset" class="button ghost">重置装配</button>
+        </div>
+        <p id="h42-log" class="hint">未操作</p>
+      </section>
+
+      <section class="card demo-card">
+        <div class="card-heading">
+          <div>
+            <p class="kicker">SCENARIO 03</p>
+            <h2>经验 / 性能体系</h2>
+          </div>
+          <span id="xp-bound-tag" class="protocol-tag">绑定机器人 —</span>
+        </div>
+        <p class="card-copy">
+          按 5.5 章节：只有步兵使用经验（表 5-14），重装靠科技核心装配（表 5-12），哨兵视为 1 级。
+          Origin 切换机器人时会自动把本面板切到对应机器人的经验/性能体系。
+        </p>
+        <p id="xp-readout" class="hint">等待数据…</p>
+        <div class="form-row three">
+          <label>底盘类型
+            <select id="xp-chassis"><option value="health">血量优先</option><option value="power">功率优先</option></select>
+          </label>
+          <label>发射机构
+            <select id="xp-shooter"><option value="cooldown">冷却优先</option><option value="burst">爆发优先</option></select>
+          </label>
+          <label>数值
+            <input id="xp-amount" type="number" min="1" value="10" />
+          </label>
+        </div>
+        <div class="actions">
+          <button id="xp-apply-performance" class="button secondary">应用性能体系</button>
+          <button id="xp-shot" class="button secondary">发射（加经验）</button>
+          <button id="xp-damage-robot" class="button secondary">打机器人</button>
+          <button id="xp-damage-outpost" class="button secondary">打前哨</button>
+          <button id="xp-damage-base" class="button secondary">打基地</button>
+        </div>
+        <div class="form-row three">
+          <label>击毁者等级<input id="xp-killer-level" type="number" min="1" max="10" value="1" /></label>
+          <label>被击毁等级<input id="xp-victim-level" type="number" min="1" max="10" value="6" /></label>
+          <label>装配难度（重装）
+            <select id="xp-assembly-difficulty"><option value="1">一级</option><option value="2">二级</option><option value="3">三级</option><option value="4">四级</option></select>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="xp-kill" class="button secondary">击毁结算</button>
+          <button id="xp-terrain" class="button secondary">地形首次</button>
+          <button id="xp-rune" class="button secondary">大能量机关</button>
+          <button id="xp-dart" class="button secondary">飞镖命中</button>
+          <button id="xp-assembly" class="button primary">完成装配</button>
+        </div>
+        <p id="xp-status" class="hint">未操作</p>
+      </section>
+
+      <section class="card demo-card">
+        <div class="card-heading">
+          <div>
+            <p class="kicker">ROBOT</p>
+            <h2>机器人演练</h2>
+          </div>
+          <span class="protocol-tag">8 槽血量 / 1–7 己方</span>
+        </div>
+        <div class="form-row three">
+          <label>编号<select id="robot-id"></select></label>
+          <label>数值<input id="robot-value" type="number" value="50" /></label>
+          <label>模块
+            <select id="robot-module">
+              <option value="armor">装甲</option>
+              <option value="small_shooter">小弹丸发射机构</option>
+              <option value="big_shooter">大弹丸发射机构</option>
+              <option value="uwb">UWB</option>
+              <option value="capacitor">电容</option>
+              <option value="main_controller">主控</option>
+              <option value="modular_42mm">42mm 模块</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="robot-damage" class="button secondary">扣血</button>
+          <button id="robot-heal" class="button secondary">回血</button>
+          <button id="robot-level" class="button secondary">设等级</button>
+          <button id="robot-ammo" class="button secondary">设弹量</button>
+          <button id="robot-module-set" class="button secondary">设置模块</button>
+          <button id="robot-toggle-online" class="button secondary">切换在线</button>
+          <button id="robot-heal-all" class="button secondary">全员满血</button>
+          <button id="robot-respawn" class="button primary">复活（满血）</button>
+        </div>
+        <div class="form-row three">
+          <label>等级（1–10）<input id="robot-level" type="number" min="1" max="10" value="1" /></label>
+          <label>底盘类型
+            <select id="robot-chassis">
+              <option value="health">血量优先</option>
+              <option value="power">功率优先</option>
+            </select>
+          </label>
+          <label>发射机构
+            <select id="robot-shooter">
+              <option value="cooldown">冷却优先</option>
+              <option value="burst">爆发优先</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="robot-level-apply" class="button primary">设定等级</button>
+          <button id="robot-level-seq" class="button secondary">播放 1→10 序列</button>
+          <button id="robot-level-stop" class="button danger ghost">停止序列</button>
+          <span id="robot-level-status" class="hint" style="margin:0">未播放</span>
+        </div>
+        <div class="form-row three">
+          <label>增益类型
+            <select id="robot-buff-type">
+              <option value="1">攻击增益</option>
+              <option value="2">防御增益</option>
+              <option value="3">热量冷却增益</option>
+              <option value="4">底盘功率增益</option>
+              <option value="5">回血增益</option>
+              <option value="6">兑换弹量增益</option>
+              <option value="7">地形跨越增益</option>
+            </select>
+          </label>
+          <label>增益数值（%）<input id="robot-buff-level" type="number" min="0" max="300" value="50" /></label>
+          <label>持续时间（秒）<input id="robot-buff-time" type="number" min="1" max="300" value="30" /></label>
+        </div>
+        <p id="robot-values" class="hint">等级 1 · 上限 200 · 当前 200/200 · 热量 0/40 · 冷却 12/s · 功率 45W</p>
+        <div class="actions">
+          <button id="robot-buff-add" class="button secondary">添加增益</button>
+          <button id="robot-buff-clear" class="button danger ghost">清除增益</button>
+          <span id="robot-buff-status" class="hint" style="margin:0">未添加</span>
+        </div>
+        <p class="hint">等级与底盘/发射机构类型按规则表 5-17、5-18 换算上限血量、功率、热量与冷却；重装用装配阶段。</p>
+        <p class="hint">等级 1–10；模块离线会体现在 RobotModuleStatus，血量会合并到 GlobalUnitStatus 的 8 槽。</p>
+      </section>
+
+      <section class="card demo-card">
+        <div class="card-heading">
+          <div>
+            <p class="kicker">ZONE CONTROL</p>
+            <h2>阵地控制</h2>
+          </div>
+          <span class="protocol-tag">双前哨 +1/s · 双基地 +3/s</span>
+        </div>
+        <div class="form-row two">
+          <label>红方前哨控制方<select id="zone-red_outpost-controller"><option value="1">红方</option><option value="2">蓝方</option></select></label>
+          <label>红方前哨状态<select id="zone-red_outpost-control"><option value="full">完全控制</option><option value="temp">临时控制</option></select></label>
+        </div>
+        <div class="form-row two">
+          <label>蓝方前哨控制方<select id="zone-blue_outpost-controller"><option value="1">红方</option><option value="2">蓝方</option></select></label>
+          <label>蓝方前哨状态<select id="zone-blue_outpost-control"><option value="full">完全控制</option><option value="temp">临时控制</option></select></label>
+        </div>
+        <div class="form-row two">
+          <label>红方基地控制方<select id="zone-red_base-controller"><option value="1">红方</option><option value="2">蓝方</option></select></label>
+          <label>红方基地状态<select id="zone-red_base-control"><option value="full">完全控制</option><option value="temp">临时控制</option></select></label>
+        </div>
+        <div class="form-row two">
+          <label>蓝方基地控制方<select id="zone-blue_base-controller"><option value="1">红方</option><option value="2">蓝方</option></select></label>
+          <label>蓝方基地状态<select id="zone-blue_base-control"><option value="full">完全控制</option><option value="temp">临时控制</option></select></label>
+        </div>
+        <div class="form-row two">
+          <label>红方控制度（点）<input id="zone-red-points" type="number" min="0" step="1" value="0" /></label>
+          <label>蓝方控制度（点）<input id="zone-blue-points" type="number" min="0" step="1" value="0" /></label>
+        </div>
+        <div class="actions">
+          <button id="zone-set-points" class="button secondary">设为控制度</button>
+          <span id="zone-points-status" class="hint" style="margin:0">当前 红 0 / 蓝 0</span>
+        </div>
+        <div class="actions">
+          <button id="zone-apply" class="button primary">应用阵地控制</button>
+          <button id="zone-clear" class="button secondary">清零累计控制度</button>
+        </div>
+        <p class="hint">控制度由阵地归属按规则每秒结算，累计值随 GlobalUnitStatus 的 total_CP_* 下发。</p>
+      </section>
+
+      <section class="card">
+        <div class="card-heading">
+          <div>
+            <p class="kicker">MESSAGE EDITOR</p>
+            <h2>报文注入</h2>
+          </div>
+          <span class="protocol-tag">32 条 · 字段按 proto 生成</span>
+        </div>
+        <div class="editor-grid">
+          <div class="editor-sidebar">
+            <label>报文<select id="msg-select"></select></label>
+            <div class="message-meta">
+              <div><span>方向</span><strong id="msg-direction">-</strong></div>
+              <div><span>频率</span><strong id="msg-hz">-</strong></div>
+            </div>
+            <div class="editor-toolbar"><span>字段清单</span><em id="msg-count">0</em></div>
+            <div id="msg-fields" class="field-list"></div>
+          </div>
+          <div class="editor-main">
+            <div class="editor-toolbar"><span>字段取值</span><em>留空表示不下发</em></div>
+            <div id="msg-form" class="form-row two"></div>
+            <div class="send-controls">
+              <label>间隔(ms)<input id="send-interval" type="number" min="20" max="5000" value="200" /></label>
+              <label>次数<input id="send-count" type="number" min="1" max="1000" value="1" /></label>
+              <button id="send-once" class="button primary">发送</button>
+              <button id="send-loop" class="button secondary">循环发送</button>
+              <button id="send-stop-all" class="button danger ghost">停止全部循环</button>
+            </div>
+            <p id="send-status" class="validation">就绪</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-heading">
+          <div>
+            <p class="kicker">SELF CHECK</p>
+            <h2>量化自检</h2>
+          </div>
+          <span class="protocol-tag">收 / 看 / 控 / 发指令</span>
+        </div>
+        <p class="card-copy">
+          下行频率、上行限速、报文长度、图传缩放都按协议判定；pending 表示还没有数据，不算通过。
+        </p>
+        <div id="check-list" class="check-list"><span class="empty">等待采样...</span></div>
+        <div class="editor-grid" style="margin-top:16px">
+          <div class="editor-sidebar">
+            <div class="editor-toolbar"><span>上行（控 / 指令）</span><em id="uplink-count">0 个</em></div>
+            <div id="uplink-list" class="field-list"></div>
+          </div>
+          <div class="editor-main">
+            <div class="editor-toolbar"><span>下行（收）</span><em id="downlink-count">0 / 23</em></div>
+            <div id="downlink-list" class="field-list"></div>
+          </div>
+        </div>
+        <div class="actions" style="margin-top:12px">
+          <button id="check-refresh" class="button primary">立即重新检测</button>
+          <button id="check-auto" class="button secondary">自动刷新：开</button>
+          <label style="display:inline-flex;gap:6px;align-items:center">间隔
+            <select id="check-interval">
+              <option value="500">0.5 秒</option>
+              <option value="1000" selected>1 秒</option>
+              <option value="2000">2 秒</option>
+              <option value="5000">5 秒</option>
+              <option value="0">仅手动</option>
+            </select>
+          </label>
+          <button id="metrics-reset" class="button ghost">清空统计</button>
+          <span id="check-updated" class="hint" style="margin:0">尚未检测</span>
+          <span id="metrics-video" class="hint" style="margin:0">图传：未启动</span>
+        </div>
+      </section>
+
+      <section class="card video-card">
+        <div class="card-heading">
+          <div>
+            <p class="kicker">VIDEO TRANSPORT</p>
+            <h2>UDP 图传</h2>
+          </div>
+          <span class="protocol-tag">3334 · HEVC · 8 字节大端包头</span>
+        </div>
+        <p class="card-copy">画面走真实链路：ffmpeg 编码 HEVC → 按官方 8 字节包头分片 → UDP 3334，客户端自己组帧解码。</p>
+        <div class="form-row two">
+          <label>画面来源
+            <select id="video-kind">
+              <option value="test">测试图案（仅联通性）</option>
+              <option value="file">本地文件（循环播放）</option>
+              <option value="screen">屏幕捕获</option>
+            </select>
+          </label>
+          <label>文件
+            <select id="video-file"></select>
+          </label>
+        </div>
+        <div class="form-row two">
+          <label>自定义路径<input id="video-path" placeholder="D:\videos\cam.mp4 或 desktop" /></label>
+          <label>帧率 / 码率
+            <span style="display:flex;gap:8px">
+              <input id="video-fps" type="number" min="1" max="60" value="30" />
+              <input id="video-bitrate" type="number" min="200" max="20000" value="4000" />
+            </span>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="video-start" class="button primary">应用并开始发送</button>
+          <button id="video-stop" class="button danger ghost">停止发送</button>
+          <button id="video-refresh" class="button ghost">刷新文件列表</button>
+        </div>
+        <p id="video-status" class="hint">未启动</p>
+      </section>
+
+      <section class="card log-card">
+        <div class="card-heading">
+          <div>
+            <p class="kicker">LOG</p>
+            <h2>运行日志</h2>
+          </div>
+          <div class="actions">
+            <button id="log-clear" class="button ghost">清空</button>
+          </div>
+        </div>
+        <div id="log-list" class="log-list"></div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+web:
+  host: 127.0.0.1
+  port: 9130
+
+mqtt:
+  host: 127.0.0.1
+  port: 3333
+  expected_client_id: "3"
+
+protocol:
+  ally_team: 1
+  bound_robot_id: 3
+
+demo:
+  auto_start: false
+
+video:
+  enabled: false
+  target_host: 127.0.0.1
+  target_port: 3334
+  width: 1280
+  height: 720
+  fps: 30
+  bitrate_kbps: 2000

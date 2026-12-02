@@ -1,0 +1,11 @@
+web:
+  host: 127.0.0.1
+  port: 9132
+mqtt:
+  host: 127.0.0.1
+  port: 3336
+protocol:
+  ally_team: 1
+  bound_robot_id: 3
+demo:
+  auto_start: true

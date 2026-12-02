@@ -1,0 +1,2193 @@
+{
+  "nested": {
+    "rm_client_up": {
+      "nested": {
+        "KeyboardMouseControl": {
+          "oneofs": {
+            "_mouse_x": {
+              "oneof": [
+                "mouse_x"
+              ]
+            },
+            "_mouse_y": {
+              "oneof": [
+                "mouse_y"
+              ]
+            },
+            "_mouse_z": {
+              "oneof": [
+                "mouse_z"
+              ]
+            },
+            "_left_button_down": {
+              "oneof": [
+                "left_button_down"
+              ]
+            },
+            "_right_button_down": {
+              "oneof": [
+                "right_button_down"
+              ]
+            },
+            "_keyboard_value": {
+              "oneof": [
+                "keyboard_value"
+              ]
+            },
+            "_mid_button_down": {
+              "oneof": [
+                "mid_button_down"
+              ]
+            }
+          },
+          "fields": {
+            "mouse_x": {
+              "type": "int32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "mouse_y": {
+              "type": "int32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "mouse_z": {
+              "type": "int32",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "left_button_down": {
+              "type": "bool",
+              "id": 4,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "right_button_down": {
+              "type": "bool",
+              "id": 5,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "keyboard_value": {
+              "type": "uint32",
+              "id": 6,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "mid_button_down": {
+              "type": "bool",
+              "id": 7,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "CustomControl": {
+          "oneofs": {
+            "_data": {
+              "oneof": [
+                "data"
+              ]
+            }
+          },
+          "fields": {
+            "data": {
+              "type": "bytes",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "MapClickCmd": {
+          "oneofs": {
+            "_is_send_all": {
+              "oneof": [
+                "is_send_all"
+              ]
+            },
+            "_robot_id": {
+              "oneof": [
+                "robot_id"
+              ]
+            },
+            "_mode": {
+              "oneof": [
+                "mode"
+              ]
+            },
+            "_enemy_id": {
+              "oneof": [
+                "enemy_id"
+              ]
+            },
+            "_ascii": {
+              "oneof": [
+                "ascii"
+              ]
+            },
+            "_type": {
+              "oneof": [
+                "type"
+              ]
+            },
+            "_map_x": {
+              "oneof": [
+                "map_x"
+              ]
+            },
+            "_map_y": {
+              "oneof": [
+                "map_y"
+              ]
+            }
+          },
+          "fields": {
+            "is_send_all": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "robot_id": {
+              "type": "bytes",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "mode": {
+              "type": "uint32",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "enemy_id": {
+              "type": "uint32",
+              "id": 4,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "ascii": {
+              "type": "uint32",
+              "id": 5,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "type": {
+              "type": "uint32",
+              "id": 6,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "map_x": {
+              "type": "float",
+              "id": 7,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "map_y": {
+              "type": "float",
+              "id": 8,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "AssemblyCommand": {
+          "oneofs": {
+            "_operation": {
+              "oneof": [
+                "operation"
+              ]
+            },
+            "_difficulty": {
+              "oneof": [
+                "difficulty"
+              ]
+            }
+          },
+          "fields": {
+            "operation": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "difficulty": {
+              "type": "uint32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "RobotPerformanceSelectionCommand": {
+          "oneofs": {
+            "_shooter": {
+              "oneof": [
+                "shooter"
+              ]
+            },
+            "_chassis": {
+              "oneof": [
+                "chassis"
+              ]
+            },
+            "_sentry_control": {
+              "oneof": [
+                "sentry_control"
+              ]
+            }
+          },
+          "fields": {
+            "shooter": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "chassis": {
+              "type": "uint32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "sentry_control": {
+              "type": "uint32",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "CommonCommand": {
+          "oneofs": {
+            "_cmd_type": {
+              "oneof": [
+                "cmd_type"
+              ]
+            },
+            "_param": {
+              "oneof": [
+                "param"
+              ]
+            }
+          },
+          "fields": {
+            "cmd_type": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "param": {
+              "type": "uint32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "RuneActivateCommand": {
+          "oneofs": {
+            "_activate": {
+              "oneof": [
+                "activate"
+              ]
+            }
+          },
+          "fields": {
+            "activate": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "DartCommand": {
+          "oneofs": {
+            "_target_id": {
+              "oneof": [
+                "target_id"
+              ]
+            },
+            "_open": {
+              "oneof": [
+                "open"
+              ]
+            },
+            "_launch_confirm": {
+              "oneof": [
+                "launch_confirm"
+              ]
+            }
+          },
+          "fields": {
+            "target_id": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "open": {
+              "type": "bool",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "launch_confirm": {
+              "type": "bool",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "SentryCtrlCommand": {
+          "oneofs": {
+            "_command_id": {
+              "oneof": [
+                "command_id"
+              ]
+            }
+          },
+          "fields": {
+            "command_id": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "rm_client_down": {
+      "nested": {
+        "GameStatus": {
+          "oneofs": {
+            "_current_round": {
+              "oneof": [
+                "current_round"
+              ]
+            },
+            "_total_rounds": {
+              "oneof": [
+                "total_rounds"
+              ]
+            },
+            "_red_score": {
+              "oneof": [
+                "red_score"
+              ]
+            },
+            "_blue_score": {
+              "oneof": [
+                "blue_score"
+              ]
+            },
+            "_current_stage": {
+              "oneof": [
+                "current_stage"
+              ]
+            },
+            "_stage_countdown_sec": {
+              "oneof": [
+                "stage_countdown_sec"
+              ]
+            },
+            "_stage_elapsed_sec": {
+              "oneof": [
+                "stage_elapsed_sec"
+              ]
+            },
+            "_is_paused": {
+              "oneof": [
+                "is_paused"
+              ]
+            },
+            "_game_result": {
+              "oneof": [
+                "game_result"
+              ]
+            },
+            "_end_reason": {
+              "oneof": [
+                "end_reason"
+              ]
+            }
+          },
+          "fields": {
+            "current_round": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "total_rounds": {
+              "type": "uint32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "red_score": {
+              "type": "uint32",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "blue_score": {
+              "type": "uint32",
+              "id": 4,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "current_stage": {
+              "type": "uint32",
+              "id": 5,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "stage_countdown_sec": {
+              "type": "int32",
+              "id": 6,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "stage_elapsed_sec": {
+              "type": "int32",
+              "id": 7,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "is_paused": {
+              "type": "bool",
+              "id": 8,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "game_result": {
+              "type": "uint32",
+              "id": 9,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "end_reason": {
+              "type": "uint32",
+              "id": 10,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "GlobalUnitStatus": {
+          "oneofs": {
+            "_base_health": {
+              "oneof": [
+                "base_health"
+              ]
+            },
+            "_base_status": {
+              "oneof": [
+                "base_status"
+              ]
+            },
+            "_base_shield": {
+              "oneof": [
+                "base_shield"
+              ]
+            },
+            "_outpost_R_health": {
+              "oneof": [
+                "outpost_R_health"
+              ]
+            },
+            "_outpost_R_status": {
+              "oneof": [
+                "outpost_R_status"
+              ]
+            },
+            "_enemy_base_health": {
+              "oneof": [
+                "enemy_base_health"
+              ]
+            },
+            "_enemy_base_status": {
+              "oneof": [
+                "enemy_base_status"
+              ]
+            },
+            "_enemy_base_shield": {
+              "oneof": [
+                "enemy_base_shield"
+              ]
+            },
+            "_outpost_B_health": {
+              "oneof": [
+                "outpost_B_health"
+              ]
+            },
+            "_outpost_B_status": {
+              "oneof": [
+                "outpost_B_status"
+              ]
+            },
+            "_total_damage_ally": {
+              "oneof": [
+                "total_damage_ally"
+              ]
+            },
+            "_total_damage_enemy": {
+              "oneof": [
+                "total_damage_enemy"
+              ]
+            },
+            "_total_CP_ally": {
+              "oneof": [
+                "total_CP_ally"
+              ]
+            },
+            "_total_CP_enemy": {
+              "oneof": [
+                "total_CP_enemy"
+              ]
+            }
+          },
+          "fields": {
+            "base_health": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "base_status": {
+              "type": "uint32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "base_shield": {
+              "type": "uint32",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "outpost_R_health": {
+              "type": "uint32",
+              "id": 4,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "outpost_R_status": {
+              "type": "uint32",
+              "id": 5,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "enemy_base_health": {
+              "type": "uint32",
+              "id": 6,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "enemy_base_status": {
+              "type": "uint32",
+              "id": 7,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "enemy_base_shield": {
+              "type": "uint32",
+              "id": 8,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "outpost_B_health": {
+              "type": "uint32",
+              "id": 9,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "outpost_B_status": {
+              "type": "uint32",
+              "id": 10,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "robot_health": {
+              "rule": "repeated",
+              "type": "uint32",
+              "id": 11
+            },
+            "robot_bullets": {
+              "rule": "repeated",
+              "type": "int32",
+              "id": 12
+            },
+            "total_damage_ally": {
+              "type": "uint32",
+              "id": 13,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "total_damage_enemy": {
+              "type": "uint32",
+              "id": 14,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "total_CP_ally": {
+              "type": "uint32",
+              "id": 15,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "total_CP_enemy": {
+              "type": "uint32",
+              "id": 16,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "GlobalLogisticsStatus": {
+          "oneofs": {
+            "_remaining_economy": {
+              "oneof": [
+                "remaining_economy"
+              ]
+            },
+            "_total_economy_obtained": {
+              "oneof": [
+                "total_economy_obtained"
+              ]
+            },
+            "_tech_level": {
+              "oneof": [
+                "tech_level"
+              ]
+            },
+            "_encryption_level": {
+              "oneof": [
+                "encryption_level"
+              ]
+            }
+          },
+          "fields": {
+            "remaining_economy": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "total_economy_obtained": {
+              "type": "uint64",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "tech_level": {
+              "type": "uint32",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "encryption_level": {
+              "type": "uint32",
+              "id": 4,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "GlobalSpecialMechanism": {
+          "fields": {
+            "mechanism_id": {
+              "rule": "repeated",
+              "type": "uint32",
+              "id": 1
+            },
+            "mechanism_time_sec": {
+              "rule": "repeated",
+              "type": "int32",
+              "id": 2
+            }
+          }
+        },
+        "Event": {
+          "oneofs": {
+            "_event_id": {
+              "oneof": [
+                "event_id"
+              ]
+            },
+            "_param": {
+              "oneof": [
+                "param"
+              ]
+            }
+          },
+          "fields": {
+            "event_id": {
+              "type": "int32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "param": {
+              "type": "string",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "RobotInjuryStat": {
+          "oneofs": {
+            "_total_damage": {
+              "oneof": [
+                "total_damage"
+              ]
+            },
+            "_collision_damage": {
+              "oneof": [
+                "collision_damage"
+              ]
+            },
+            "_small_projectile_damage": {
+              "oneof": [
+                "small_projectile_damage"
+              ]
+            },
+            "_large_projectile_damage": {
+              "oneof": [
+                "large_projectile_damage"
+              ]
+            },
+            "_dart_splash_damage": {
+              "oneof": [
+                "dart_splash_damage"
+              ]
+            },
+            "_module_offline_damage": {
+              "oneof": [
+                "module_offline_damage"
+              ]
+            },
+            "_offline_damage": {
+              "oneof": [
+                "offline_damage"
+              ]
+            },
+            "_penalty_damage": {
+              "oneof": [
+                "penalty_damage"
+              ]
+            },
+            "_server_kill_damage": {
+              "oneof": [
+                "server_kill_damage"
+              ]
+            },
+            "_killer_id": {
+              "oneof": [
+                "killer_id"
+              ]
+            }
+          },
+          "fields": {
+            "total_damage": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "collision_damage": {
+              "type": "uint32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "small_projectile_damage": {
+              "type": "uint32",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "large_projectile_damage": {
+              "type": "uint32",
+              "id": 4,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "dart_splash_damage": {
+              "type": "uint32",
+              "id": 5,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "module_offline_damage": {
+              "type": "uint32",
+              "id": 6,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "offline_damage": {
+              "type": "uint32",
+              "id": 7,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "penalty_damage": {
+              "type": "uint32",
+              "id": 8,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "server_kill_damage": {
+              "type": "uint32",
+              "id": 9,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "killer_id": {
+              "type": "uint32",
+              "id": 10,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "RobotRespawnStatus": {
+          "oneofs": {
+            "_is_pending_respawn": {
+              "oneof": [
+                "is_pending_respawn"
+              ]
+            },
+            "_total_respawn_progress": {
+              "oneof": [
+                "total_respawn_progress"
+              ]
+            },
+            "_current_respawn_progress": {
+              "oneof": [
+                "current_respawn_progress"
+              ]
+            },
+            "_can_free_respawn": {
+              "oneof": [
+                "can_free_respawn"
+              ]
+            },
+            "_gold_cost_for_respawn": {
+              "oneof": [
+                "gold_cost_for_respawn"
+              ]
+            },
+            "_can_pay_for_respawn": {
+              "oneof": [
+                "can_pay_for_respawn"
+              ]
+            }
+          },
+          "fields": {
+            "is_pending_respawn": {
+              "type": "bool",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "total_respawn_progress": {
+              "type": "uint32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "current_respawn_progress": {
+              "type": "uint32",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "can_free_respawn": {
+              "type": "bool",
+              "id": 4,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "gold_cost_for_respawn": {
+              "type": "uint32",
+              "id": 5,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "can_pay_for_respawn": {
+              "type": "bool",
+              "id": 6,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "RobotStaticStatus": {
+          "oneofs": {
+            "_connection_state": {
+              "oneof": [
+                "connection_state"
+              ]
+            },
+            "_field_state": {
+              "oneof": [
+                "field_state"
+              ]
+            },
+            "_alive_state": {
+              "oneof": [
+                "alive_state"
+              ]
+            },
+            "_robot_id": {
+              "oneof": [
+                "robot_id"
+              ]
+            },
+            "_robot_type": {
+              "oneof": [
+                "robot_type"
+              ]
+            },
+            "_performance_system_shooter": {
+              "oneof": [
+                "performance_system_shooter"
+              ]
+            },
+            "_performance_system_chassis": {
+              "oneof": [
+                "performance_system_chassis"
+              ]
+            },
+            "_level": {
+              "oneof": [
+                "level"
+              ]
+            },
+            "_max_health": {
+              "oneof": [
+                "max_health"
+              ]
+            },
+            "_max_heat": {
+              "oneof": [
+                "max_heat"
+              ]
+            },
+            "_heat_cooldown_rate": {
+              "oneof": [
+                "heat_cooldown_rate"
+              ]
+            },
+            "_max_power": {
+              "oneof": [
+                "max_power"
+              ]
+            },
+            "_max_buffer_energy": {
+              "oneof": [
+                "max_buffer_energy"
+              ]
+            },
+            "_max_chassis_energy": {
+              "oneof": [
+                "max_chassis_energy"
+              ]
+            }
+          },
+          "fields": {
+            "connection_state": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "field_state": {
+              "type": "uint32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "alive_state": {
+              "type": "uint32",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "robot_id": {
+              "type": "uint32",
+              "id": 4,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "robot_type": {
+              "type": "uint32",
+              "id": 5,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "performance_system_shooter": {
+              "type": "uint32",
+              "id": 6,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "performance_system_chassis": {
+              "type": "uint32",
+              "id": 7,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "level": {
+              "type": "uint32",
+              "id": 8,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "max_health": {
+              "type": "uint32",
+              "id": 9,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "max_heat": {
+              "type": "uint32",
+              "id": 10,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "heat_cooldown_rate": {
+              "type": "float",
+              "id": 11,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "max_power": {
+              "type": "uint32",
+              "id": 12,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "max_buffer_energy": {
+              "type": "uint32",
+              "id": 13,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "max_chassis_energy": {
+              "type": "uint32",
+              "id": 14,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "RobotDynamicStatus": {
+          "oneofs": {
+            "_current_health": {
+              "oneof": [
+                "current_health"
+              ]
+            },
+            "_current_heat": {
+              "oneof": [
+                "current_heat"
+              ]
+            },
+            "_last_projectile_fire_rate": {
+              "oneof": [
+                "last_projectile_fire_rate"
+              ]
+            },
+            "_reserved": {
+              "oneof": [
+                "reserved"
+              ]
+            },
+            "_current_buffer_energy": {
+              "oneof": [
+                "current_buffer_energy"
+              ]
+            },
+            "_current_experience": {
+              "oneof": [
+                "current_experience"
+              ]
+            },
+            "_experience_for_upgrade": {
+              "oneof": [
+                "experience_for_upgrade"
+              ]
+            },
+            "_total_projectiles_fired": {
+              "oneof": [
+                "total_projectiles_fired"
+              ]
+            },
+            "_remaining_ammo": {
+              "oneof": [
+                "remaining_ammo"
+              ]
+            },
+            "_is_out_of_combat": {
+              "oneof": [
+                "is_out_of_combat"
+              ]
+            },
+            "_out_of_combat_countdown": {
+              "oneof": [
+                "out_of_combat_countdown"
+              ]
+            },
+            "_can_remote_heal": {
+              "oneof": [
+                "can_remote_heal"
+              ]
+            },
+            "_can_remote_ammo": {
+              "oneof": [
+                "can_remote_ammo"
+              ]
+            }
+          },
+          "fields": {
+            "current_health": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "current_heat": {
+              "type": "float",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "last_projectile_fire_rate": {
+              "type": "float",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "reserved": {
+              "type": "uint32",
+              "id": 4,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "current_buffer_energy": {
+              "type": "uint32",
+              "id": 5,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "current_experience": {
+              "type": "uint32",
+              "id": 6,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "experience_for_upgrade": {
+              "type": "uint32",
+              "id": 7,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "total_projectiles_fired": {
+              "type": "uint32",
+              "id": 8,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "remaining_ammo": {
+              "type": "uint32",
+              "id": 9,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "is_out_of_combat": {
+              "type": "bool",
+              "id": 10,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "out_of_combat_countdown": {
+              "type": "uint32",
+              "id": 11,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "can_remote_heal": {
+              "type": "bool",
+              "id": 12,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "can_remote_ammo": {
+              "type": "bool",
+              "id": 13,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "RobotModuleStatus": {
+          "oneofs": {
+            "_power_manager": {
+              "oneof": [
+                "power_manager"
+              ]
+            },
+            "_rfid": {
+              "oneof": [
+                "rfid"
+              ]
+            },
+            "_light_strip": {
+              "oneof": [
+                "light_strip"
+              ]
+            },
+            "_small_shooter": {
+              "oneof": [
+                "small_shooter"
+              ]
+            },
+            "_big_shooter": {
+              "oneof": [
+                "big_shooter"
+              ]
+            },
+            "_uwb": {
+              "oneof": [
+                "uwb"
+              ]
+            },
+            "_armor": {
+              "oneof": [
+                "armor"
+              ]
+            },
+            "_video_transmission": {
+              "oneof": [
+                "video_transmission"
+              ]
+            },
+            "_capacitor": {
+              "oneof": [
+                "capacitor"
+              ]
+            },
+            "_main_controller": {
+              "oneof": [
+                "main_controller"
+              ]
+            },
+            "_modular_42mm": {
+              "oneof": [
+                "modular_42mm"
+              ]
+            }
+          },
+          "fields": {
+            "power_manager": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "rfid": {
+              "type": "uint32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "light_strip": {
+              "type": "uint32",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "small_shooter": {
+              "type": "uint32",
+              "id": 4,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "big_shooter": {
+              "type": "uint32",
+              "id": 5,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "uwb": {
+              "type": "uint32",
+              "id": 6,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "armor": {
+              "type": "uint32",
+              "id": 7,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "video_transmission": {
+              "type": "uint32",
+              "id": 8,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "capacitor": {
+              "type": "uint32",
+              "id": 9,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "main_controller": {
+              "type": "uint32",
+              "id": 10,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "modular_42mm": {
+              "type": "uint32",
+              "id": 11,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "RobotPosition": {
+          "oneofs": {
+            "_x": {
+              "oneof": [
+                "x"
+              ]
+            },
+            "_y": {
+              "oneof": [
+                "y"
+              ]
+            },
+            "_z": {
+              "oneof": [
+                "z"
+              ]
+            },
+            "_yaw": {
+              "oneof": [
+                "yaw"
+              ]
+            },
+            "_robot_id": {
+              "oneof": [
+                "robot_id"
+              ]
+            }
+          },
+          "fields": {
+            "x": {
+              "type": "float",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "y": {
+              "type": "float",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "z": {
+              "type": "float",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "yaw": {
+              "type": "float",
+              "id": 4,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "robot_id": {
+              "type": "uint32",
+              "id": 5,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "Buff": {
+          "oneofs": {
+            "_robot_id": {
+              "oneof": [
+                "robot_id"
+              ]
+            },
+            "_buff_type": {
+              "oneof": [
+                "buff_type"
+              ]
+            },
+            "_buff_level": {
+              "oneof": [
+                "buff_level"
+              ]
+            },
+            "_buff_max_time": {
+              "oneof": [
+                "buff_max_time"
+              ]
+            },
+            "_buff_left_time": {
+              "oneof": [
+                "buff_left_time"
+              ]
+            }
+          },
+          "fields": {
+            "robot_id": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "buff_type": {
+              "type": "uint32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "buff_level": {
+              "type": "int32",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "buff_max_time": {
+              "type": "uint32",
+              "id": 4,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "buff_left_time": {
+              "type": "uint32",
+              "id": 5,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "PenaltyInfo": {
+          "oneofs": {
+            "_penalty_type": {
+              "oneof": [
+                "penalty_type"
+              ]
+            },
+            "_penalty_effect_sec": {
+              "oneof": [
+                "penalty_effect_sec"
+              ]
+            },
+            "_total_penalty_num": {
+              "oneof": [
+                "total_penalty_num"
+              ]
+            }
+          },
+          "fields": {
+            "penalty_type": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "penalty_effect_sec": {
+              "type": "uint32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "total_penalty_num": {
+              "type": "uint32",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "RobotPathPlanInfo": {
+          "oneofs": {
+            "_intention": {
+              "oneof": [
+                "intention"
+              ]
+            },
+            "_start_pos_x": {
+              "oneof": [
+                "start_pos_x"
+              ]
+            },
+            "_start_pos_y": {
+              "oneof": [
+                "start_pos_y"
+              ]
+            },
+            "_sender_id": {
+              "oneof": [
+                "sender_id"
+              ]
+            }
+          },
+          "fields": {
+            "intention": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "start_pos_x": {
+              "type": "uint32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "start_pos_y": {
+              "type": "uint32",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "offset_x": {
+              "rule": "repeated",
+              "type": "int32",
+              "id": 4,
+              "options": {
+                "packed": true
+              }
+            },
+            "offset_y": {
+              "rule": "repeated",
+              "type": "int32",
+              "id": 5,
+              "options": {
+                "packed": true
+              }
+            },
+            "sender_id": {
+              "type": "uint32",
+              "id": 6,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "MapClickInfo": {
+          "oneofs": {
+            "_is_send_all": {
+              "oneof": [
+                "is_send_all"
+              ]
+            },
+            "_robot_id": {
+              "oneof": [
+                "robot_id"
+              ]
+            },
+            "_mode": {
+              "oneof": [
+                "mode"
+              ]
+            },
+            "_enemy_id": {
+              "oneof": [
+                "enemy_id"
+              ]
+            },
+            "_ascii": {
+              "oneof": [
+                "ascii"
+              ]
+            },
+            "_type": {
+              "oneof": [
+                "type"
+              ]
+            },
+            "_map_x": {
+              "oneof": [
+                "map_x"
+              ]
+            },
+            "_map_y": {
+              "oneof": [
+                "map_y"
+              ]
+            }
+          },
+          "fields": {
+            "is_send_all": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "robot_id": {
+              "type": "bytes",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "mode": {
+              "type": "uint32",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "enemy_id": {
+              "type": "uint32",
+              "id": 4,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "ascii": {
+              "type": "uint32",
+              "id": 5,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "type": {
+              "type": "uint32",
+              "id": 6,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "map_x": {
+              "type": "float",
+              "id": 7,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "map_y": {
+              "type": "float",
+              "id": 8,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "RadarInfoToClient": {
+          "fields": {
+            "radar_single_robot_info": {
+              "rule": "repeated",
+              "type": "RadarSingleRobotInfo",
+              "id": 1
+            }
+          },
+          "nested": {
+            "RadarSingleRobotInfo": {
+              "oneofs": {
+                "_target_pos_x": {
+                  "oneof": [
+                    "target_pos_x"
+                  ]
+                },
+                "_target_pos_y": {
+                  "oneof": [
+                    "target_pos_y"
+                  ]
+                },
+                "_is_high_light": {
+                  "oneof": [
+                    "is_high_light"
+                  ]
+                }
+              },
+              "fields": {
+                "target_pos_x": {
+                  "type": "uint32",
+                  "id": 1,
+                  "options": {
+                    "proto3_optional": true
+                  }
+                },
+                "target_pos_y": {
+                  "type": "uint32",
+                  "id": 2,
+                  "options": {
+                    "proto3_optional": true
+                  }
+                },
+                "is_high_light": {
+                  "type": "uint32",
+                  "id": 3,
+                  "options": {
+                    "proto3_optional": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "CustomByteBlock": {
+          "oneofs": {
+            "_data": {
+              "oneof": [
+                "data"
+              ]
+            }
+          },
+          "fields": {
+            "data": {
+              "type": "bytes",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "TechCoreMotionStateSync": {
+          "oneofs": {
+            "_maximum_difficulty_level": {
+              "oneof": [
+                "maximum_difficulty_level"
+              ]
+            },
+            "_basic_state": {
+              "oneof": [
+                "basic_state"
+              ]
+            },
+            "_putin_state": {
+              "oneof": [
+                "putin_state"
+              ]
+            },
+            "_move_state": {
+              "oneof": [
+                "move_state"
+              ]
+            },
+            "_rotate_state": {
+              "oneof": [
+                "rotate_state"
+              ]
+            },
+            "_enemy_core_status": {
+              "oneof": [
+                "enemy_core_status"
+              ]
+            },
+            "_remain_time_all": {
+              "oneof": [
+                "remain_time_all"
+              ]
+            },
+            "_remain_time_step": {
+              "oneof": [
+                "remain_time_step"
+              ]
+            }
+          },
+          "fields": {
+            "maximum_difficulty_level": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "basic_state": {
+              "type": "uint32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "putin_state": {
+              "type": "uint32",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "move_state": {
+              "type": "uint32",
+              "id": 4,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "rotate_state": {
+              "type": "uint32",
+              "id": 5,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "enemy_core_status": {
+              "type": "uint32",
+              "id": 6,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "remain_time_all": {
+              "type": "uint32",
+              "id": 7,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "remain_time_step": {
+              "type": "uint32",
+              "id": 8,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "RobotPerformanceSelectionSync": {
+          "oneofs": {
+            "_shooter": {
+              "oneof": [
+                "shooter"
+              ]
+            },
+            "_chassis": {
+              "oneof": [
+                "chassis"
+              ]
+            },
+            "_sentry_control": {
+              "oneof": [
+                "sentry_control"
+              ]
+            }
+          },
+          "fields": {
+            "shooter": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "chassis": {
+              "type": "uint32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "sentry_control": {
+              "type": "uint32",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "RuneStatusSync": {
+          "oneofs": {
+            "_rune_status": {
+              "oneof": [
+                "rune_status"
+              ]
+            },
+            "_activated_arms": {
+              "oneof": [
+                "activated_arms"
+              ]
+            },
+            "_average_rings": {
+              "oneof": [
+                "average_rings"
+              ]
+            }
+          },
+          "fields": {
+            "rune_status": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "activated_arms": {
+              "type": "uint32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "average_rings": {
+              "type": "float",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "SentryStatusSync": {
+          "oneofs": {
+            "_posture_id": {
+              "oneof": [
+                "posture_id"
+              ]
+            },
+            "_is_weakened": {
+              "oneof": [
+                "is_weakened"
+              ]
+            },
+            "_is_powered": {
+              "oneof": [
+                "is_powered"
+              ]
+            }
+          },
+          "fields": {
+            "posture_id": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "is_weakened": {
+              "type": "bool",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "is_powered": {
+              "type": "bool",
+              "id": 3,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "DartSelectTargetStatusSync": {
+          "oneofs": {
+            "_target_id": {
+              "oneof": [
+                "target_id"
+              ]
+            },
+            "_open": {
+              "oneof": [
+                "open"
+              ]
+            }
+          },
+          "fields": {
+            "target_id": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "open": {
+              "type": "uint32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        },
+        "SentryCtrlResult": {
+          "oneofs": {
+            "_command_id": {
+              "oneof": [
+                "command_id"
+              ]
+            },
+            "_result_code": {
+              "oneof": [
+                "result_code"
+              ]
+            }
+          },
+          "fields": {
+            "command_id": {
+              "type": "uint32",
+              "id": 1,
+              "options": {
+                "proto3_optional": true
+              }
+            },
+            "result_code": {
+              "type": "uint32",
+              "id": 2,
+              "options": {
+                "proto3_optional": true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
