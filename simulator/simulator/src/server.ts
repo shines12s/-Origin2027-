@@ -94,6 +94,11 @@ function saveVideoSource(): void {
   }
 }
 let allyTeam: 1 | 2 = config.protocol.allyTeam;
+const originPerf: {
+  latest: Record<string, unknown>;
+  history: number[];
+} = { latest: {}, history: [] };
+
 let boundRobotId = config.protocol.boundRobotId;
 
 const logs: string[] = [];
@@ -545,6 +550,35 @@ async function handleApi(pathname: string, req: IncomingMessage, res: ServerResp
     sendJson(res, 200, { websocket: sockets.size, mqtt: broker.clients() });
     return;
   }
+  if (pathname === "/api/origin/perf") {
+    if (req.method === "POST") {
+      const body = await readBody(req);
+      const score = Math.max(0, Math.min(100, Number(body["score"] ?? 0)));
+      const fps = Math.max(0, Number(body["fps"] ?? 0));
+      const lagMs = Math.max(0, Number(body["lagMs"] ?? 0));
+      const level = Math.max(0, Math.min(3, Number(body["level"] ?? 0)));
+      originPerf.latest = {
+        at: Date.now(),
+        fps: Math.round(fps * 10) / 10,
+        lagMs: Math.round(lagMs),
+        longTasks: Math.max(0, Number(body["longTasks"] ?? 0)),
+        score,
+        level,
+        statusText: String(body["statusText"] ?? ""),
+        lastAction: String(body["lastAction"] ?? ""),
+        autoRepair: Boolean(body["autoRepair"] ?? true),
+        videoStride: Math.max(1, Number(body["videoStride"] ?? 1)),
+        mqttBudget: Math.max(1, Number(body["mqttBudget"] ?? 32)),
+      };
+      originPerf.history.push(score);
+      if (originPerf.history.length > 120) originPerf.history.shift();
+      sendJson(res, 200, { ok: true });
+      return;
+    }
+    sendJson(res, 200, { ok: true, latest: originPerf.latest, history: originPerf.history });
+    return;
+  }
+
   if (pathname === "/api/metrics") {
     metrics.setBrokerClients(broker.clients().length);
     syncVideoProfile();

@@ -34,7 +34,7 @@ import DrawingLayer from '@/components/DrawingLayer.vue'
 import PanelWidgetContainer from '@/components/PanelWidgetContainer.vue'
 import MiniMap from '@/components/Dashboard/MiniMap.vue'
 import MessageWindow from '@/components/MessageWindow.vue'
-import MessageList from '@/components/MessageList.vue'
+
 import ViewportFrame from '@/components/ViewportFrame.vue'
 import VideoZoomStatus from '@/components/VideoZoomStatus.vue'
 import RoboModeSettings from '@/components/Dashboard/RoboModeSettings.vue'
@@ -1279,6 +1279,7 @@ let udpCleanupHandler: (() => void) | null = null
 let udpStatsCleanupHandler: (() => void) | null = null
 let udpFpsTimer: number | null = null
 let udpFrameCountForFps = 0
+let udpPerfStrideCounter = 0
 let udpBytesReceived = 0
 let udpFpsStartTime = 0
 
@@ -1938,6 +1939,13 @@ async function startUdpStream(): Promise<void> {
         udpStats.value.lastOutputFrameTime = outputTimestamp
         udpFrameCountForFps++
         udpBytesReceived += frameData.data.byteLength
+
+        // AI 流畅度修复：档位 ≥2 时按步长跳帧，降低 canvas 合成压力
+        const perfStride = Number((window as any).__originPerfStride ?? 1)
+        if (perfStride > 1) {
+          udpPerfStrideCounter = (udpPerfStrideCounter + 1) % perfStride
+          if (udpPerfStrideCounter !== 0) return
+        }
 
         if (shouldRenderViaLatestFrameQueue(frameData)) {
           enqueueUdpRenderFrame(frameData)
@@ -3422,7 +3430,6 @@ const componentMap = {
   PanelWidgetContainer,
   MiniMap,
   ViewportFrame,
-  MessageList,
   WeaponStatus,
   VideoZoomStatus
 } as Record<string, Component>

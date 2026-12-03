@@ -8,6 +8,7 @@
 
     <!-- 可滚动内容区域 -->
     <div class="settings-container">
+      <AiRepairPanel />
       <!-- 外置 AI 检测服务：浏览器模式没有 Pipe/SHM，显示说明而不是错误按钮 -->
       <div v-if="!isBrowserMode" class="settings-section server-section">
         <div class="section-header">
@@ -263,6 +264,7 @@
 </template>
 
 <script setup lang="ts">
+import AiRepairPanel from '../components/AiRepairPanel.vue'
 import { ref, watch, computed, onMounted, onUnmounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import Versions from '@/components/Versions.vue'

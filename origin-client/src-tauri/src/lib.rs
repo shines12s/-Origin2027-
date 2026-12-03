@@ -213,10 +213,47 @@ fn write_boot_error(message: &str) {
     eprintln!("[boot-error] log: {}", path.display());
 }
 
+/// 单实例锁：Windows 上以独占方式打开锁文件（share_mode(0)），
+/// 第二个进程打开失败即退出，避免两个客户端重复解码图传 / 抢 MQTT 客户端 ID。
+fn acquire_single_instance() -> Option<std::fs::File> {
+    let dir = config::get_cache_dir();
+    let _ = std::fs::create_dir_all(&dir);
+    let path = dir.join("origin.instance.lock");
+
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        return std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .share_mode(0)
+            .open(&path)
+            .ok();
+    }
+
+    #[cfg(not(windows))]
+    {
+        match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
+            Ok(file) => Some(file),
+            Err(_) => None,
+        }
+    }
+}
+
 pub fn run() {
     install_stdio_panic_swallower();
     init_tracing();
     print_startup_diagnostics();
+
+    let _instance_guard = match acquire_single_instance() {
+        Some(handle) => handle,
+        None => {
+            eprintln!("Origin is already running; exit this instance.");
+            std::process::exit(0);
+        }
+    };
+
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())

@@ -490,11 +490,16 @@ function createMqttMessageQueue(cb: (payload: ParsedMqttEventPayload) => void): 
     resultPumpRunning = true;
     const startedAt = performance.now();
     let processed = 0;
+    // AI 流畅度修复：低档位时降低每帧处理的消息条数
+    const frameBudget = Number(
+      (window as unknown as Record<string, unknown>).__originMqttBudget ??
+        MQTT_RESULT_MAX_MESSAGES_PER_FRAME
+    );
 
     try {
       while (
         pendingResultCount() > 0 &&
-        processed < MQTT_RESULT_MAX_MESSAGES_PER_FRAME &&
+        processed < frameBudget &&
         performance.now() - startedAt < MQTT_RESULT_FRAME_BUDGET_MS
       ) {
         const next = resultQueue[resultReadIndex++];

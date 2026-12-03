@@ -833,3 +833,48 @@ $("h42-assembly-fail").addEventListener("click", async () => {
   $("h42-log").textContent = "装配失败";
   toast("装配失败", true);
 });
+
+// ---------------------------------------------------------------- Origin 流畅度
+let perfTimer = 0
+async function refreshOriginPerf() {
+  try {
+    const response = await fetch("/api/origin/perf", { cache: "no-store" })
+    const data = await response.json()
+    const latest = data.latest || {}
+    const readout = $("perf-readout")
+    const badge = $("perf-badge")
+    const action = $("perf-action")
+    if (!readout) return
+    if (!latest.at) {
+      readout.textContent = "等待 Origin 上报…"
+      return
+    }
+    const age = Math.max(0, Math.round((Date.now() - latest.at) / 1000))
+    readout.textContent =
+      "流畅度 " + (latest.score ?? 0) + " 分 · " +
+      (latest.fps ?? 0) + " fps · 延迟 " + (latest.lagMs ?? 0) + "ms · " +
+      "长任务 " + (latest.longTasks ?? 0) + " 次 · 档位 L" + (latest.level ?? 0) +
+      " · 图传 1/" + (latest.videoStride ?? 1) + " 帧 · 遥测 " + (latest.mqttBudget ?? 32) +
+      " 条/帧 · " + age + "s 前"
+    if (badge) {
+      badge.textContent = latest.statusText || "—"
+      badge.className = "protocol-tag " + ((latest.level ?? 0) >= 2 ? "warn" : "ok")
+    }
+    if (action) action.textContent = latest.lastAction ? "最近修复：" + latest.lastAction : "最近修复：无"
+    const bars = $("perf-bars")
+    if (bars) {
+      bars.innerHTML = ""
+      for (const value of (data.history || []).slice(-40)) {
+        const bar = document.createElement("i")
+        bar.style.height = Math.max(4, Math.min(100, value)) + "%"
+        if (value < 40) bar.className = "low"
+        bars.appendChild(bar)
+      }
+    }
+  } catch {
+    /* 模拟器离线时忽略 */
+  }
+}
+if (perfTimer) clearInterval(perfTimer)
+perfTimer = setInterval(refreshOriginPerf, 1000)
+refreshOriginPerf()

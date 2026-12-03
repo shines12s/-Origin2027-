@@ -131,6 +131,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeyDown, true))
 
 <style scoped>
 .hero42-panel {
+  pointer-events: none;
   position: fixed;
   left: 16px;
   top: 300px;
@@ -157,6 +158,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeyDown, true))
 .h42-hint { margin-top: 6px; color: var(--warn); font-size: 11px; }
 
 .h42-popup {
+  pointer-events: none;
   position: fixed;
   left: 50%;
   top: 30%;

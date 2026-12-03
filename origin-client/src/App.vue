@@ -11,6 +11,7 @@ import RunePanel from './components/RunePanel.vue'
 import Hero42Panel from './components/Hero42Panel.vue'
 import AssemblyToast from './components/AssemblyToast.vue'
 import HeroDefenseBadge from './components/HeroDefenseBadge.vue'
+import { perfMonitor } from './utils/perf_monitor'
 import { useDashboardStore } from './store'
 import { storeToRefs } from 'pinia'
 
@@ -82,6 +83,7 @@ onMounted(() => {
   }) ?? null
   updateShowRemainingTime()
   window.addEventListener('keydown', onKeyDown, { capture: true })
+  perfMonitor.start()
 })
 
 onUnmounted(() => {
@@ -89,7 +91,9 @@ onUnmounted(() => {
     cleanupListener()
   }
   window.removeEventListener('keydown', onKeyDown, { capture: true } as EventListenerOptions)
+  perfMonitor.stop()
 })
+
 
 // 调试模式下按 F12 打开开发者工具（避免普通用户误触）
 function onKeyDown(ev: KeyboardEvent): void {
@@ -110,9 +114,9 @@ function selectTab(t: Tab): void {
   <div id="app-root" :class="{ 'fullscreen-content-active': isFullScreenContentActive }">
     <StatusBar v-show="!isDrawingMode && current === 'Dashboard'" />
     <RunePanel />
-    <Hero42Panel />
+    <Hero42Panel v-if="current === 'Dashboard'" />
     <AssemblyToast />
-    <HeroDefenseBadge />
+    <HeroDefenseBadge v-if="current === 'Dashboard' || current === 'Telemetry'" />
     <TitleBar v-if="!isFullScreen" />
     <div class="app-content-wrapper">
       <main :class="['content', { 'no-padding': isFullScreenContentActive }]">
@@ -278,5 +282,20 @@ function selectTab(t: Tab): void {
 .dock-btn:hover .label {
   opacity: 1;
   transform: translateY(0) scale(1);
+}
+</style>
+
+<style>
+/* 低帧率降级：关闭毛玻璃与重阴影（由 App.vue 的帧率保护自动开启） */
+body.perf-lite-3 * {
+  animation: none !important;
+  transition: none !important;
+}
+
+body.perf-lite * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
 }
 </style>

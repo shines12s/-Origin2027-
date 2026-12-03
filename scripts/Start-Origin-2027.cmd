@@ -7,7 +7,8 @@ echo [1/3] checking simulator...
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0healthcheck.ps1" -Fix
 
 echo [2/3] starting Origin desktop...
-set "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--disable-gpu --disable-gpu-compositing"
+rem Do NOT disable GPU: software rendering drops video to ~10 fps and makes buttons feel frozen.
+set "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="
 set "EXE=%~dp0origin-client-build2\release\OriginClientRustVersion.exe"
 if not exist "%EXE%" set "EXE=%~dp0origin-client-build2\release\OriginClientRustVersion.exe"
 start "" "%EXE%"

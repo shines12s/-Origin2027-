@@ -41,6 +41,7 @@ onUnmounted(() => clearInterval(timer))
 
 <style scoped>
 .hero-def-badge {
+  pointer-events: none;
   position: fixed;
   left: 50%;
   top: 96px;
