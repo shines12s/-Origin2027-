@@ -133,6 +133,60 @@
       <section class="card demo-card">
         <div class="card-heading">
           <div>
+            <p class="kicker">BATTLEFIELD</p>
+            <h2>战场机制（5.6）</h2>
+          </div>
+          <span id="bf-badge" class="protocol-tag">阵地控制</span>
+        </div>
+        <p class="card-copy">
+          阵地与控制关系、完全/临时控制转化、基地 100% 防御、前哨站重建 500 血、基地血量→后勤系数 λ。
+        </p>
+        <p id="bf-readout" class="hint">等待数据…</p>
+        <table class="bf-table">
+          <thead><tr><th>阵地</th><th>控制方</th><th>状态</th><th>争夺进度</th></tr></thead>
+          <tbody id="bf-table"></tbody>
+        </table>
+        <p id="bf-logistics" class="hint">—</p>
+        <div class="form-row three">
+          <label>阵营
+            <select id="bf-team"><option value="1">红方</option><option value="2">蓝方</option></select>
+          </label>
+          <label>阵地
+            <select id="bf-site">
+              <option value="red_outpost">红方前哨阵地</option>
+              <option value="blue_outpost">蓝方前哨阵地</option>
+              <option value="red_base">红方基地阵地</option>
+              <option value="blue_base">蓝方基地阵地</option>
+            </select>
+          </label>
+          <label>激活秒数<input id="bf-seconds" type="number" min="1" max="30" value="5" /></label>
+        </div>
+        <div class="actions">
+          <button id="bf-activate" class="button primary">连续激活增益点</button>
+          <span id="bf-status" class="hint">未操作</span>
+        </div>
+        <div class="form-row three">
+          <label>击毁方
+            <select id="bf-destroyer"><option value="1">红方击毁</option><option value="2">蓝方击毁</option></select>
+          </label>
+          <label>前哨站
+            <select id="bf-outpost"><option value="red">红方前哨站</option><option value="blue">蓝方前哨站</option></select>
+          </label>
+          <label>基地伤害
+            <select id="bf-base-side"><option value="red">红方基地</option><option value="blue">蓝方基地</option></select>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="bf-destroy" class="button danger ghost">击毁前哨站</button>
+          <button id="bf-damage" class="button secondary">攻击基地（实际值）</button>
+          <button id="bf-reset" class="button ghost">重置阵地</button>
+        </div>
+        <p id="bf-event" class="hint">—</p>
+      </section>
+
+      <section class="card demo-card">
+        <div class="card-heading">
+          <div>
             <p class="kicker">PERFORMANCE</p>
             <h2>Origin 流畅度（AI 修复）</h2>
           </div>

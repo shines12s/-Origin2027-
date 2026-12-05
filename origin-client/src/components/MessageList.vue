@@ -1,25 +1,5 @@
 <template>
-  <div class="message-list-container">
-    <!-- 悬停提示面板 -->
-    <Teleport to="body">
-      <Transition name="tooltip-fade">
-        <div
-          v-if="tooltipVisible"
-          class="status-tooltip"
-          :style="{ left: tooltipX + 'px', top: tooltipY + 'px' }"
-        >
-          <div class="tooltip-header">
-            <span class="tooltip-icon">{{ tooltipData.icon }}</span>
-            <span class="tooltip-name">{{ tooltipData.name }}</span>
-          </div>
-          <div class="tooltip-effect">{{ tooltipData.effect }}</div>
-          <div v-if="tooltipData.duration" class="tooltip-duration">
-            持续时间: {{ tooltipData.duration }}
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
-
+  <div class="message-list-container exp-only">
     <!-- 经验条区域 -->
     <div class="experience-section">
       <div class="exp-label">
@@ -29,35 +9,6 @@
       <div class="exp-bar-bg">
         <div class="exp-bar-fill" :style="{ width: expPercentage + '%' }"></div>
       </div>
-    </div>
-
-    <!-- 分隔线 -->
-    <div class="section-divider"></div>
-
-    <!-- 滚动消息区域 -->
-    <div class="messages-section">
-      <!-- 本车消息 -->
-      <div class="message-category">
-        <div class="category-header">
-          <span class="category-icon">🤖</span>
-          <span class="category-title">本车消息</span>
-        </div>
-        <div ref="robotMessagesRef" class="message-scroll-area">
-          <TransitionGroup name="message-fade">
-            <div
-              v-for="msg in robotMessages"
-              :key="msg.id"
-              class="message-item"
-              :class="'message-' + msg.level"
-            >
-              <span class="message-time">{{ formatTime(msg.timestamp) }}</span>
-              <span class="message-content">{{ msg.content }}</span>
-            </div>
-          </TransitionGroup>
-          <div v-if="robotMessages.length === 0" class="no-messages">暂无消息</div>
-        </div>
-      </div>
-
     </div>
   </div>
 </template>
@@ -392,6 +343,8 @@ void getPenaltyClass
 void showBuffTooltip
 void showPenaltyTooltip
 void hideTooltip
+void robotMessagesRef
+void formatTime
 </script>
 
 <style scoped>
@@ -714,6 +667,12 @@ void hideTooltip
 .message-fade-leave-to {
   opacity: 0;
   transform: translateX(10px);
+}
+.message-list-container.exp-only {
+  height: auto !important;
+  min-height: 0;
+  padding-bottom: 6px;
+  background: transparent;
 }
 </style>
 

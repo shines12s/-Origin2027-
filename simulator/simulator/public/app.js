@@ -79,6 +79,40 @@ async function refreshState() {
         $("h42-status").value = status.installed ? "安装成功" : status.unlocked ? (hero.modular42?.mounted ? "已安装待发射" : "已解锁可安装") : "未解锁";
       }
     }
+    const bfReadout = $("bf-readout");
+    if (bfReadout) {
+      const zones = state.zones || {};
+      const names = {
+        red_outpost: "红方前哨阵地",
+        blue_outpost: "蓝方前哨阵地",
+        red_base: "红方基地阵地",
+        blue_base: "蓝方基地阵地",
+      };
+      const stateText = { full: "完全控制", temp: "临时控制", none: "无人控制" };
+      const teamText = (team) => (team === 1 ? "红方" : team === 2 ? "蓝方" : "无");
+      const rows = [];
+      for (const key of Object.keys(names)) {
+        const zone = zones[key] || {};
+        rows.push(
+          "<tr><td>" + names[key] + "</td><td>" + teamText(zone.controller) +
+          "</td><td>" + (stateText[zone.control] || zone.control) +
+          "</td><td>" + (zone.progress ? Number(zone.progress).toFixed(1) + " / 5s" : "—") + "</td></tr>"
+        );
+      }
+      $("bf-table").innerHTML = rows.join("");
+      const defense = state.baseDefense || {};
+      const outposts = state.outposts || {};
+      bfReadout.textContent =
+        "基地防御：红 " + (defense.red ? "100%" : "无") + " · 蓝 " + (defense.blue ? "100%" : "无") +
+        " ｜ 前哨：红 " + outposts.red.owner + "方 " + outposts.red.health + "血/" + outposts.red.state +
+        " · 蓝 " + outposts.blue.owner + "方 " + outposts.blue.health + "血/" + outposts.blue.state;
+      const logistics = state.logistics || {};
+      const r = logistics.red || {};
+      const b = logistics.blue || {};
+      $("bf-logistics").textContent =
+        "λ 红 " + (r.lambda ?? 1).toFixed(3) + " · 蓝 " + (b.lambda ?? 1).toFixed(3) +
+        " ｜ 补给回血 ×λ、远程回血 ×λ、交互带宽 ×λ、图传清晰度 ×λ²";
+    }
     const xpTag = $("xp-bound-tag");
     const xpReadout = $("xp-readout");
     if (xpTag && xpReadout) {
@@ -878,3 +912,27 @@ async function refreshOriginPerf() {
 if (perfTimer) clearInterval(perfTimer)
 perfTimer = setInterval(refreshOriginPerf, 1000)
 refreshOriginPerf()
+
+// ---------------------------------------------------------------- 战场机制
+async function bf(action, payload) {
+  const result = await post("/api/demo/" + action, payload);
+  $("bf-event").textContent = result?.ok === false ? "失败：" + (result.error ?? "未知") : "已执行：" + action;
+}
+$("bf-activate").addEventListener("click", () =>
+  bf("zone", {
+    site: $("bf-site").value,
+    team: Number($("bf-team").value),
+    seconds: Number($("bf-seconds").value),
+  })
+);
+$("bf-destroy").addEventListener("click", () =>
+  bf("outpost", { site: $("bf-outpost").value, action: "destroy", destroyer: Number($("bf-destroyer").value) })
+);
+$("bf-damage").addEventListener("click", () =>
+  bf("base", { side: $("bf-base-side").value, value: 500 })
+);
+$("bf-reset").addEventListener("click", async () => {
+  await post("/api/demo/reset", {});
+  await post("/api/demo/start", {});
+  $("bf-event").textContent = "已重置阵地";
+});

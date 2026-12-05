@@ -490,7 +490,19 @@ function worldSnapshot(): Record<string, unknown> {
       red: world.outposts.red,
       blue: world.outposts.blue,
     },
-    zones: world.zones,
+    zones: Object.fromEntries(
+      Object.entries(world.zones).map(([key, value]) => [
+        key,
+        {
+          controller: value.controller,
+          control: value.control,
+          progress: value.progress ?? 0,
+          progressTeam: value.progressTeam ?? 0,
+        },
+      ])
+    ),
+    baseDefense: { red: world.baseDefenseFor(1), blue: world.baseDefenseFor(2) },
+    logistics: { red: world.logisticsFor(1), blue: world.logisticsFor(2) },
     control: world.control,
     economy: world.economy,
     sentryPosture: world.sentryPosture,
@@ -779,6 +791,25 @@ async function handleApi(pathname: string, req: IncomingMessage, res: ServerResp
       world.paused = Boolean(body["paused"] ?? !world.paused);
       publisher.gameStatus();
       break;
+    case "/api/demo/zone": {
+      const site = String(body["site"] ?? "red_outpost") as "red_outpost" | "blue_outpost" | "red_base" | "blue_base";
+      const team = (Number(body["team"] ?? 1) === 2 ? 2 : 1) as 1 | 2;
+      const seconds = Math.max(0.1, Number(body["seconds"] ?? 5));
+      const result = world.activateZoneBuff(site, team, seconds);
+      if (!result.ok) {
+        sendJson(res, 400, { ok: false, error: result.error });
+        return;
+      }
+      const zone = world.zones[site];
+      log(
+        `阵地 ${site}：${team === 1 ? "红方" : "蓝方"}激活 ${seconds}s → ` +
+          `controller=${zone.controller} state=${zone.control} progress=${(zone.progress ?? 0).toFixed(1)}` +
+          (result.rebuilt ? "，前哨站重建 500 血" : "")
+      );
+      publisher.globalUnitStatus();
+      publisher.event();
+      break;
+    }
     case "/api/demo/base": {
       const side = (body["side"] === "blue" ? "blue" : "red") as "red" | "blue";
       const value = Number(body["value"] ?? 0);
@@ -791,10 +822,27 @@ async function handleApi(pathname: string, req: IncomingMessage, res: ServerResp
     case "/api/demo/outpost": {
       const site = (body["site"] === "blue" ? "blue" : "red") as "red" | "blue";
       const owner = (Number(body["owner"] ?? 1) === 2 ? 2 : 1) as 1 | 2;
-      if (body["action"] === "destroy") world.destroyOutpost(site);
+      if (body["action"] === "destroy") {
+        const destroyer = Number(body["destroyer"] ?? 0);
+        const result = world.destroyOutpost(site, destroyer === 1 || destroyer === 2 ? destroyer : undefined);
+        log(
+          `${site === "red" ? "红方" : "蓝方"}前哨站被击毁（破坏方 ${destroyer === 2 ? "蓝方" : "红方"}）：` +
+            `阵地 controller=${world.zones[world.outposts[site].siteId].controller} ` +
+            `state=${world.zones[world.outposts[site].siteId].control}，` +
+            (result.rebuilt ? `重建为 ${result.owner === 1 ? "红方" : "蓝方"} 所有，500 血` : "未重建")
+        );
+      }
       else if (body["action"] === "rebuild") {
-        world.rebuildOutpost(site);
-        log(`${site === "red" ? "红方" : "蓝方"}前哨重建，归属 ${world.outposts[site].owner === 1 ? "红方" : "蓝方"}，500 血`);
+        // 5.6.1：只有当前哨阵地由另一方完全控制时，才重建为该方所有（500 血）
+        const outpost = world.outposts[site];
+        const zone = world.zones[outpost.siteId];
+        if (zone.control === "full" && zone.controller !== outpost.owner && zone.controller !== 0) {
+          world.rebuildOutpost(site);
+          log(`${site === "red" ? "红方" : "蓝方"}前哨重建为 ${world.outposts[site].owner === 1 ? "红方" : "蓝方"} 所有，500 血`);
+        } else {
+          sendJson(res, 400, { ok: false, error: "需先由另一方完全控制该前哨阵地" });
+          return;
+        }
       }
       else if (body["action"] === "health") {
         world.outposts[site].health = Math.max(0, Math.min(1000, Number(body["value"] ?? 0)));

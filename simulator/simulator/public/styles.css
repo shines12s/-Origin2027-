@@ -224,3 +224,19 @@ footer { display: flex; justify-content: space-between; color: #547069; font: 50
 }
 .protocol-tag.warn { color: #ffb27d; border-color: #8a4f2f; }
 .protocol-tag.ok { color: #7dffb2; border-color: #2f7f56; }
+
+/* 战场机制（5.6） */
+.bf-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 4px;
+  font-size: 12px;
+}
+.bf-table th,
+.bf-table td {
+  padding: 5px 8px;
+  text-align: left;
+  border-bottom: 1px solid rgba(90, 130, 150, 0.25);
+}
+.bf-table th { color: #7f93a6; font-weight: 600; }
+.bf-table td:first-child { color: #cfe7f5; }

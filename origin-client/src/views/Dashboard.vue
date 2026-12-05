@@ -34,6 +34,7 @@ import DrawingLayer from '@/components/DrawingLayer.vue'
 import PanelWidgetContainer from '@/components/PanelWidgetContainer.vue'
 import MiniMap from '@/components/Dashboard/MiniMap.vue'
 import MessageWindow from '@/components/MessageWindow.vue'
+import MessageList from '@/components/MessageList.vue'
 
 import ViewportFrame from '@/components/ViewportFrame.vue'
 import VideoZoomStatus from '@/components/VideoZoomStatus.vue'
@@ -3430,6 +3431,7 @@ const componentMap = {
   PanelWidgetContainer,
   MiniMap,
   ViewportFrame,
+  MessageList,
   WeaponStatus,
   VideoZoomStatus
 } as Record<string, Component>

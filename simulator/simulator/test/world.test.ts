@@ -30,23 +30,34 @@ test("控制度增速：双前哨 +1/秒，再控双基地 +3/秒", () => {
   assert.equal(world.control.red, 40);
 });
 
-test("前哨击毁与重建：500 血、归属切换、控制度归零", () => {
+test("前哨击毁与重建：按 5.6.2 转化，重建 500 血归另一方", () => {
   const world = new World();
   world.start();
-  world.destroyOutpost("red");
+
+  // 红方完全控制时被蓝方击毁 → 红方降为临时控制
+  const destroyed = world.destroyOutpost("red", 2);
+  assert.equal(destroyed.rebuilt, false);
   assert.equal(world.outposts.red.health, 0);
   assert.equal(world.outposts.red.state, "destroyed");
+  assert.equal(world.zones.red_outpost.controller, 1);
+  assert.equal(world.zones.red_outpost.control, "temp");
 
-  world.rebuildOutpost("red", 2);
+  // 蓝方连续激活 5s → 蓝方完全控制，前哨站重建为蓝方 500 血
+  const captured = world.activateZoneBuff("red_outpost", 2, 5);
+  assert.equal(captured.ok, true);
+  assert.equal(captured.rebuilt, true);
   assert.equal(world.outposts.red.health, 500);
   assert.equal(world.outposts.red.owner, 2);
   assert.equal(world.outposts.red.state, "alive");
-  assert.deepEqual(world.zones.red_outpost, { controller: 2, control: "full" });
+  assert.equal(world.zones.red_outpost.controller, 2);
+  assert.equal(world.zones.red_outpost.control, "full");
 });
 
 test("基地归零触发结算，结束原因为基地被摧毁", () => {
   const world = new World();
   world.start();
+  // 先失去前哨阵地 → 基地不再享有 100% 防御
+  world.setZoneControl("red_outpost", 2, "temp");
   world.damageBase("red", 10000);
   assert.equal(world.baseHealth.red, 0);
   assert.equal(world.stage, 5);

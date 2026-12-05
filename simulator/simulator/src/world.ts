@@ -4,6 +4,20 @@
 // 控制度增速按 §5.6.2：控制全部两个前哨阵地每秒 +1，控制全部两个基地阵地每秒 +3；
 // 金币节奏按表 5-6：开局 800，每整分 +100，最后一分钟 +300。
 
+import {
+  CAPTURE_SECONDS,
+  activateZone,
+  baseDefenseActive,
+  canActivateOutpostBuff,
+  decayZone,
+  destroyOutpostTransition,
+  initialZones,
+  logisticsEffect,
+  logisticsLambda,
+  type Team,
+  type ZoneControl,
+  type ZoneId,
+} from "../../packages/core/src/rules/battlefield.ts";
 import { clampLevel, levelFromExp } from "../../packages/core/src/rules/levels.ts";
 import { heroAssemblyReward, kindOf } from "../../packages/core/src/rules/experience.ts";
 import { hero42Status, heroDefenseBuff, heroUnlockSeconds, canConfirmInstall } from "../../packages/core/src/rules/hero42.ts";
@@ -28,6 +42,32 @@ import {
   OUTPOST_REBUILD_HEALTH,
 } from "../../packages/core/src/model/types.ts";
 
+function makeInitialZones(): Record<SiteId, Zone> {
+  const source = initialZones();
+  const out = {} as Record<SiteId, Zone>;
+  for (const key of Object.keys(source) as SiteId[]) {
+    const zone = source[key];
+    out[key] = { controller: zone.controller, control: zone.state, progress: zone.progress, progressTeam: zone.progressTeam };
+  }
+  return out;
+}
+
+function toCore(zone: Zone): ZoneControl {
+  return {
+    controller: zone.controller,
+    state: zone.control,
+    progress: zone.progress ?? 0,
+    progressTeam: zone.progressTeam ?? 0,
+  };
+}
+
+function fromCore(zone: Zone, core: ZoneControl): void {
+  zone.controller = core.controller;
+  zone.control = core.state;
+  zone.progress = core.progress;
+  zone.progressTeam = core.progressTeam;
+}
+
 export type SiteId = "red_outpost" | "blue_outpost" | "red_base" | "blue_base";
 export type ControlState = "full" | "temp" | "none";
 export type BuildingState = "alive" | "destroyed" | "rebuilding";
@@ -35,6 +75,9 @@ export type BuildingState = "alive" | "destroyed" | "rebuilding";
 export interface Zone {
   controller: 0 | 1 | 2;
   control: ControlState;
+  /** 争夺进度 0–5 秒 */
+  progress?: number;
+  progressTeam?: 0 | 1 | 2;
 }
 
 export interface Building {
@@ -133,12 +176,7 @@ export class World {
     red: { siteId: "red_outpost", kind: "outpost", owner: 1, health: OUTPOST_MAX_HEALTH, maxHealth: OUTPOST_MAX_HEALTH, state: "alive" },
     blue: { siteId: "blue_outpost", kind: "outpost", owner: 2, health: OUTPOST_MAX_HEALTH, maxHealth: OUTPOST_MAX_HEALTH, state: "alive" },
   };
-  zones: Record<SiteId, Zone> = {
-    red_outpost: { controller: 1, control: "full" },
-    blue_outpost: { controller: 2, control: "full" },
-    red_base: { controller: 1, control: "full" },
-    blue_base: { controller: 2, control: "full" },
-  };
+  zones: Record<SiteId, Zone> = makeInitialZones();
   robots = new Map<number, SimRobot>();
   economy: Economy = { remaining: 800, total: 800, techLevel: 0, encryptionLevel: 1 };
   control = { red: 0, blue: 0 };
@@ -175,12 +213,7 @@ export class World {
       red: { siteId: "red_outpost", kind: "outpost", owner: 1, health: OUTPOST_MAX_HEALTH, maxHealth: OUTPOST_MAX_HEALTH, state: "alive" },
       blue: { siteId: "blue_outpost", kind: "outpost", owner: 2, health: OUTPOST_MAX_HEALTH, maxHealth: OUTPOST_MAX_HEALTH, state: "alive" },
     };
-    this.zones = {
-      red_outpost: { controller: 1, control: "full" },
-      blue_outpost: { controller: 2, control: "full" },
-      red_base: { controller: 1, control: "full" },
-      blue_base: { controller: 2, control: "full" },
-    };
+    this.zones = makeInitialZones();
     this.economy = { remaining: 800, total: 800, techLevel: 0, encryptionLevel: 1 };
     this.control = { red: 0, blue: 0 };
     this.damage = { red: 0, blue: 0 };
@@ -477,6 +510,14 @@ export class World {
     this.diffStats[2].maxBaseDiff = Math.max(this.diffStats[2].maxBaseDiff, this.baseHealth.red - this.baseHealth.blue);
     this.diffStats[2].maxCpDiff = Math.max(this.diffStats[2].maxCpDiff, this.control.red - this.control.blue);
 
+    // 前哨阵地争夺进度：无人激活时按原速度均匀倒退（表 5-21）
+    for (const site of ["red_outpost", "blue_outpost", "red_base", "blue_base"] as SiteId[]) {
+      const zone = this.zones[site];
+      const coreZone = toCore(zone);
+      decayZone(coreZone, seconds);
+      fromCore(zone, coreZone);
+    }
+
     this.control.red = Math.round(this.control.red + this.rateFor(1) * seconds);
     this.control.blue = Math.round(this.control.blue + this.rateFor(2) * seconds);
 
@@ -545,9 +586,28 @@ export class World {
     return (outposts === 2 ? 1 : 0) + (bases === 2 ? 3 : 0);
   }
 
+  /** 己方前哨阵地是否被己方完全控制（决定基地 100% 防御）。 */
+  baseDefenseFor(team: 1 | 2): boolean {
+    const site: SiteId = team === 1 ? "red_outpost" : "blue_outpost";
+    return baseDefenseActive(team, toCore(this.zones[site]));
+  }
+
+  /** 5.6.1 后勤系数 λ = 1 − Δ/20000 与受影响参数。 */
+  logisticsFor(team: 1 | 2): ReturnType<typeof logisticsEffect> {
+    const lost = BASE_MAX_HEALTH - this.baseHealth[team === 1 ? "red" : "blue"];
+    return logisticsEffect(logisticsLambda(lost));
+  }
+
   damageBase(side: "red" | "blue", amount: number): void {
-    this.baseHealth[side] = Math.max(0, this.baseHealth[side] - amount);
-    this.damage[side === "red" ? "blue" : "red"] += amount;
+    const team: 1 | 2 = side === "red" ? 1 : 2;
+    // 5.6.1：己方前哨阵地被己方完全控制时，基地拥有 100% 防御增益（免疫伤害）
+    const defended = this.baseDefenseFor(team);
+    const effective = defended ? 0 : Math.max(0, amount);
+    if (defended) {
+      this.pushEvent(12, side === "red" ? "1" : "2");
+    }
+    this.baseHealth[side] = Math.max(0, this.baseHealth[side] - effective);
+    this.damage[side === "red" ? "blue" : "red"] += effective;
     this.pushEvent(11, side === "red" ? "1" : "2");
     if (this.baseHealth[side] === 0 && this.stage === 4) {
       this.stage = 5;
@@ -681,12 +741,67 @@ export class World {
     robot.health = Math.min(robot.maxHealth, robot.health + amount);
   }
 
-  destroyOutpost(site: "red" | "blue"): void {
+  /**
+   * 击毁前哨站（5.6.2）：
+   * - 拥有者完全控制时被击毁 → 该方变为临时控制；
+   * - 击毁者处于临时控制 → 击毁者转为完全控制；
+   * - 若转化后由另一方完全控制，前哨站重建为该方所有、500 血（5.6.1）。
+   */
+  destroyOutpost(site: "red" | "blue", destroyer?: 1 | 2): { rebuilt: boolean; owner?: 1 | 2 } {
     const outpost = this.outposts[site];
+    const attacker: 1 | 2 = destroyer ?? (outpost.owner === 1 ? 2 : 1);
     outpost.health = 0;
     outpost.state = "destroyed";
-    this.zones[outpost.siteId].control = "none";
+
+    const zone = this.zones[outpost.siteId];
+    const coreZone = toCore(zone);
+    const result = destroyOutpostTransition(coreZone, attacker, outpost.owner as 1 | 2);
+    fromCore(zone, coreZone);
+    if (result.rebuilt && result.newOwner !== outpost.owner) {
+      outpost.owner = result.newOwner;
+      outpost.health = OUTPOST_REBUILD_HEALTH;
+      outpost.maxHealth = OUTPOST_MAX_HEALTH;
+      outpost.state = "alive";
+      this.pushEvent(outpost.siteId === "red_outpost" ? 5 : 6, result.newOwner === 1 ? "2" : "4");
+      return { rebuilt: true, owner: result.newOwner };
+    }
     this.pushEvent(2, site === "red" ? "11" : "111");
+    return { rebuilt: false };
+  }
+
+  /** 连续激活某阵地增益点（seconds 秒）。 */
+  activateZoneBuff(site: SiteId, team: 1 | 2, seconds: number): {
+    ok: boolean;
+    error?: string;
+    changed?: boolean;
+    converted?: "temp" | "full";
+    rebuilt?: boolean;
+  } {
+    const zone = this.zones[site];
+    const coreZone = toCore(zone);
+    const definition = site === "red_outpost" || site === "blue_outpost" ? "outpost" : "base";
+    if (definition === "base" && team !== (site === "red_base" ? 1 : 2)) {
+      return { ok: false, error: "基地阵地仅初始拥有方可完全控制" };
+    }
+    const before = zone.controller;
+    const result = activateZone(coreZone, team, seconds);
+    fromCore(zone, coreZone);
+    if (!result.changed) return { ok: true, changed: false };
+
+    // 前哨站被击毁后，由另一方取得完全控制 → 重建为该方所有、500 血（5.6.1）
+    let rebuilt = false;
+    if (definition === "outpost") {
+      const side = site === "red_outpost" ? "red" : "blue";
+      const outpost = this.outposts[side];
+      if (outpost.state === "destroyed" && coreZone.state === "full" && coreZone.controller !== outpost.owner) {
+        outpost.owner = zone.controller;
+        outpost.health = OUTPOST_REBUILD_HEALTH;
+        outpost.maxHealth = OUTPOST_MAX_HEALTH;
+        outpost.state = "alive";
+        rebuilt = true;
+      }
+    }
+    return { ok: true, changed: true, converted: result.converted, rebuilt };
   }
 
   /** 阵地归属转换完成：前哨站重建为对方拥有，血量 500。 */
@@ -709,7 +824,7 @@ export class World {
   }
 
   setZoneControl(site: SiteId, controller: 0 | 1 | 2, control: ControlState): void {
-    this.zones[site] = { controller, control };
+    this.zones[site] = { controller, control, progress: 0, progressTeam: 0 };
   }
 
   setPosition(robotId: number, x: number, y: number, yaw = 0): void {
